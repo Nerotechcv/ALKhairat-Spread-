@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>غرف الاحتراق والمتحسسات</title>
+<meta name="claude:search" content="Interactive Arabic page for a 9E gas turbine: 14 combustion chambers in a ring and 24 exhaust thermocouples whose lines rotate with load. The viewer steps the load from 0 to 115 MW in 1 MW steps and sees the swirl angle and which sensors face each chamber. Deep plum ground with a rainbow ring. A camera button reads the 24 exhaust temperatures from a photo of the control screen, subtracts the lowest ones from the second highest until the difference falls under 35, and marks the chambers those sensors face. Also: exhaust spread tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b0f3a;--deep:#1d0828;--lift:#442058;--ink:#fff4fb;--soft:#dcc3e6;--hot:#ffd35c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Alexandria,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1{font-size:clamp(24px,4.4vw,40px);line-height:1.2;margin:0;font-weight:700}
+h2{font-size:20px;margin:0;font-weight:700}
+p{margin:0;color:var(--soft)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+main{max-width:1160px;margin:auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:grid;gap:12px 40px;align-items:center}
+.top header{text-align:center}
+#dial{display:block;width:100%;max-width:640px;margin:auto;height:auto;user-select:none;-webkit-user-select:none}
+#dial text{text-anchor:middle;dominant-baseline:central;font-family:inherit;font-weight:700}
+#dial .c{cursor:pointer}
+#dial .off{opacity:.2}
+#dial g{transition:opacity .2s}
+#dial .halo{opacity:0;pointer-events:none}
+#dial .lit .halo{opacity:.75;animation:glow 1.3s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.25}to{opacity:.9}}
+#lit{text-align:center;background:var(--hot);color:var(--deep);font-weight:700;font-size:20px;border-radius:14px;padding:8px 14px;margin-top:8px}
+#lit[hidden]{display:none}
+.panel{display:grid;gap:14px}
+@media(min-width:900px){
+ main{padding:32px 24px}
+ .top{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr}
+ .top header{grid-column:2;text-align:start;align-self:end}
+ .pic{grid-column:1;grid-row:1/3}
+ .panel{grid-column:2;align-self:start;margin-top:20px}
+}
+</style>
+<div class="top">
+ <header><h1>غرف الاحتراق والمتحسسات</h1></header>
+ <div class="pic"><svg id="dial" viewBox="0 0 600 600" role="img" aria-label="14 غرفة احتراق حولها 24 متحسساً"></svg><p id="lit" role="status" hidden></p></div>
+ <div class="panel">
+  <style>
+  .step{display:grid;grid-template-columns:52px 62px 1fr 62px 52px;gap:8px;align-items:center;direction:ltr}
+  .step button{height:62px;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:50%;background:var(--hot);color:var(--deep);font-size:34px;font-weight:700;line-height:1}
+  .step .five{height:52px;font-size:18px;background:var(--lift);color:var(--ink)}
+  .step button:active{transform:scale(.94)}
+  .step button:disabled{background:var(--lift);color:var(--soft);cursor:default}
+  .now{text-align:center;line-height:1.15}
+  .now b{font-size:42px;display:block}.now span{font-size:16px;color:var(--soft)}
+  .bars{position:relative;direction:ltr;height:84px}
+  .bars div{display:flex;gap:3px;align-items:flex-end;height:100%}
+  .bars i{flex:1;border-radius:4px 4px 0 0;background:var(--lift);transition:background .2s}
+  .bars input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:pan-y}
+  .bars:focus-within{outline:3px solid var(--hot);outline-offset:4px;border-radius:4px}
+  .ends{display:flex;justify-content:space-between;direction:ltr;color:var(--soft);font-size:14px;margin-top:-8px}
+  #play{min-height:48px;border-radius:24px;background:var(--lift);font-weight:500}
+  </style>
+  <div class="step">
+   <button id="minus5" class="five" aria-label="إنقاص الحمل 5 ميغاواط">−5</button>
+   <button id="minus" aria-label="إنقاص الحمل 1 ميغاواط">−</button>
+   <div class="now" aria-live="polite"><b id="mw">0</b> <span>MW</span></div>
+   <button id="plus" aria-label="زيادة الحمل 1 ميغاواط">+</button>
+   <button id="plus5" class="five" aria-label="زيادة الحمل 5 ميغاواط">+5</button>
+  </div>
+  <div class="bars"><div id="bars"></div><input id="load" type="range" min="0" max="115" step="1" value="0" aria-label="الحمل بالميغاواط"></div>
+  <div class="ends"><span>0</span><span>115 MW</span></div>
+  <button id="play">تشغيل تلقائي من 0 إلى 115</button>
+  <style>
+  .cam{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cam label,.cam button{min-height:52px;border-radius:26px;background:var(--lift);display:grid;place-items:center;text-align:center;padding:6px 14px;font-weight:500;cursor:pointer}
+  .cam .big{grid-column:1/-1;min-height:60px;border-radius:30px;background:#ff5fa8;color:var(--deep);font-weight:700;font-size:18px}
+  .cam input{position:absolute;width:1px;height:1px;opacity:0}
+  .cam label:focus-within{outline:3px solid var(--hot);outline-offset:3px}
+  .busy .cam label{opacity:.5;pointer-events:none}
+  </style>
+  <div class="cam">
+   <label class="big">قراءة المتحسسات بالكاميرا<input id="shot" type="file" accept="image/*" capture="environment"></label>
+   <label>اختيار صورة<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+   <button id="hand">إدخال يدوي</button>
+  </div>
+ </div>
+</div>
+
+<style>
+#read{margin-top:28px;display:grid;gap:18px;scroll-margin-top:12px}
+#read[hidden],#read [hidden]{display:none}
+#stat{color:var(--ink);background:var(--lift);padding:12px 16px;border-radius:12px}
+.res{display:grid;gap:18px 32px}
+@media(min-width:900px){.res{grid-template-columns:1fr 1fr}}
+#hits{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#hits div{display:flex;align-items:center;gap:12px;background:var(--deep);border-radius:16px;padding:10px 16px}
+#hits b{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--deep);font-size:24px}
+#subs{list-style:none;margin:12px 0 0;padding:0}
+#subs li{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;padding:9px 0;border-bottom:1px solid var(--lift)}
+#subs li span:nth-child(2){direction:ltr;text-align:center;color:var(--soft)}
+#subs b{direction:ltr;text-align:end;color:var(--hot);font-size:18px}
+#subs .end,#subs .end b{color:var(--soft)}
+#vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;direction:ltr;margin-top:12px}
+#vals label{display:grid;font-size:14px;color:var(--soft);text-align:center;gap:2px}
+#vals input{width:100%;height:44px;border:2px solid transparent;border-radius:10px;background:var(--deep);color:var(--ink);font:500 16px Alexandria,sans-serif;text-align:center}
+#vals .hit input{border-color:#ff5fa8}#vals .ref input{border-color:var(--hot)}
+#vals .bad input{background:#fff;color:#1d0828}
+#clear{min-height:48px;border-radius:24px;background:var(--lift);padding:0 24px;justify-self:start}
+</style>
+<section id="read" hidden>
+ <p id="stat" role="status" hidden></p>
+ <div class="res" id="res" hidden>
+  <div><h2>الغرف المؤثرة عند <span id="rmw"></span> MW</h2><p>اضبط الحمل الفعلي بالزر + أو − فتتغير الغرف معه.</p><div id="hits"></div></div>
+  <div><h2>الطرح من ثاني أعلى قراءة</h2><p id="refs"></p><ol id="subs"></ol></div>
+ </div>
+ <div><h2>قراءات المتحسسات (°C)</h2><p>صحّح أي خانة بالضغط عليها. الخانة الفارغة لا تدخل في الحساب.</p><div id="vals"></div></div>
+ <button id="clear">مسح القراءات</button>
+</section>
+
+<style>
+.map{margin-top:28px;display:grid;gap:12px}
+#cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:8px}
+#cells button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:12px;background:var(--deep);text-align:start}
+#cells button[aria-pressed=true]{background:var(--lift)}
+#cells b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--deep)}
+#cells span{font-size:18px;font-weight:500;direction:ltr}
+.foot{font-size:14px;margin-top:20px}
+</style>
+<section class="map">
+ <h2>المتحسسات المقابلة لكل غرفة</h2>
+ <p>اضغط على أي غرفة لإبراز متحسساتها.</p>
+ <div id="cells"></div>
+</section>
+<p class="foot">زوايا الدوران مقروءة من شاشة برنامج GT-Spread لتوربين 9E. توزيع المتحسسات على الغرف للتوضيح، وليس بديلاً عن بيانات الشركة المصنّعة.</p>
+</main>
+<script>
+{
+// زاوية الدوران (Swirl) لكل 1 MW من 0 إلى 115، والرقم الأول للحمل 0
+const SWIRL=[
+ 160,160,160,160,160,160,160,160,160,160,159,159,159,159,159,159,159,159,159,158,
+ 158,157,156,156,155,154,154,153,152,152,151,151,150,150,149,148,147,147,146,145,
+ 145,144,140,137,133,129,125,121,117,114,110,106,102,98,95,91,87,86,85,85,
+ 84,83,82,82,81,80,79,79,78,77,76,75,74,74,73,72,71,70,70,69,
+ 68,66,64,62,60,58,56,54,52,50,48,46,44,42,40,38,36,34,32,30,
+ 28,26,24,22,20,18,16,14,12,10,8,6,4,2,0,0
+];
+const NC=14,NT=24,W=360/NC,$=i=>document.getElementById(i);
+const hue=k=>`hsl(${(k-1)*360/NC} 88% 70%)`;
+const at=(a,r)=>{a*=Math.PI/180;return[300-r*Math.sin(a),300-r*Math.cos(a)]}; // عكس عقارب الساعة من الأعلى
+const cAng=k=>W*(k-.5), tAng=(n,s)=>15*(n-1)-s;
+const gap=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
+const facing=(n,s)=>{const r=[];for(let k=1;k<=NC;k++)if(gap(tAng(n,s),cAng(k))<=W/2+1e-6)r.push(k);return r};
+const range=n=>Array.from({length:n},(_,i)=>i+1);
+
+$('dial').innerHTML=
+ range(NC).map(k=>{const[x,y]=at(cAng(k),192);return`<g class="c" data-k="${k}"><circle cx="${x}" cy="${y}" r="41" fill="#1d0828" stroke="${hue(k)}" stroke-width="5"/><circle class="halo" cx="${x}" cy="${y}" r="49" fill="none" stroke="${hue(k)}" stroke-width="12"/></g>`}).join('')
+ +range(NT).map(n=>`<g class="t"><line stroke-width="4" stroke-linecap="round"/><circle r="20"/><text font-size="22" fill="#1d0828">${n}</text></g>`).join('')
+ +range(NC).map(k=>{const[x,y]=at(cAng(k),192);return`<g class="n" pointer-events="none"><text x="${x}" y="${y}" font-size="30" fill="#fff" stroke="#1d0828" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${k}</text></g>`}).join('')
+ +`<circle cx="300" cy="300" r="104" fill="#ffd35c"/><text id="hub" x="300" y="278" font-size="66" fill="#1d0828"></text><text x="300" y="324" font-size="24" fill="#1d0828">MW</text><text id="deg" x="300" y="358" font-size="22" fill="#1d0828" direction="rtl"></text>`;
+const T=[...document.querySelectorAll('.t')],C=[...document.querySelectorAll('.c')],N=[...document.querySelectorAll('.n')];
+$('bars').innerHTML=range(24).map((_,i)=>`<i style="height:${18+i*82/23}%"></i>`).join('');
+$('cells').innerHTML=range(NC).map(k=>`<button data-k="${k}" aria-pressed="false" aria-label="الغرفة ${k}"><b style="background:${hue(k)}">${k}</b><span></span></button>`).join('');
+const cells=[...$('cells').children];
+
+let hit=new Set();
+const MAX=115;
+let step=0,sel=0,cur=SWIRL[0],raf=0,timer=0;
+try{const v=+(localStorage.getItem('gt-mw')??localStorage.getItem('gt-step')*5);if(v>=0&&v<=MAX)step=v|0}catch{}
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+
+function draw(s){
+ const on=new Set();
+ T.forEach((g,i)=>{
+  const a=tAng(i+1,s),f=facing(i+1,s),col=f.length>1?'#fff':hue(f[0]);
+  const[l,c,t]=g.children,[x1,y1]=at(a,106),[x2,y2]=at(a,252),[x,y]=at(a,272);
+  for(const[k,v]of Object.entries({x1,y1,x2,y2,stroke:col}))l.setAttribute(k,v);
+  c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('fill',col);
+  t.setAttribute('x',x);t.setAttribute('y',y);
+  if(hit.has(i+1))f.forEach(k=>on.add(k));
+  g.classList.toggle('off',sel?!f.includes(sel):hit.size>0&&!hit.has(i+1));
+ });
+ [C,N].forEach(L=>L.forEach((g,i)=>g.classList.toggle('off',sel?sel!==i+1:hit.size>0&&!on.has(i+1))));
+ C.forEach((g,i)=>{g.classList.toggle('lit',on.has(i+1));g.firstChild.setAttribute('fill',on.has(i+1)?hue(i+1):'#1d0828')});
+}
+function info(){
+ const s=SWIRL[step],mw=step;
+ $('mw').textContent=$('hub').textContent=mw;
+ $('deg').textContent=`الزاوية ${s}°`;
+ $('load').value=mw;
+ $('minus').disabled=$('minus5').disabled=step===0;$('plus').disabled=$('plus5').disabled=step===MAX;
+ [...$('bars').children].forEach((b,i)=>b.style.background=i*5<=step?`hsl(${330+i*80/23} 90% 66%)`:'');
+ cells.forEach((b,i)=>{
+  b.lastChild.textContent=range(NT).filter(n=>facing(n,s).includes(i+1)).join(' , ');
+  b.setAttribute('aria-pressed',sel===i+1);
+ });
+ chambers();
+}
+function go(n){
+ step=Math.max(0,Math.min(MAX,n));
+ try{localStorage.setItem('gt-mw',step)}catch{}
+ info();cancelAnimationFrame(raf);
+ const from=cur,to=SWIRL[step],t0=performance.now();
+ if(still.matches||from===to){cur=to;draw(cur);return}
+ const tick=t=>{const p=Math.min(1,Math.max(0,(t-t0)/700)),e=1-(1-p)**3;cur=from+(to-from)*e;draw(cur);if(p<1)raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick);
+}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='تشغيل تلقائي من 0 إلى 115'}
+function pick(k){sel=sel===k?0:k;info();draw(cur)}
+// ضغطة واحدة = خطوة، والضغط المطوّل يكمل العدّ
+for(const[id,d]of[['minus',-1],['plus',1],['minus5',-5],['plus5',5]]){
+ const b=$(id);let w=0,r=0,held=false;
+ const end=()=>{clearTimeout(w);clearInterval(r)};
+ b.onpointerdown=()=>{held=false;end();w=setTimeout(()=>{held=true;stop();r=setInterval(()=>{go(step+d);if(b.disabled)end()},140)},450)};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=end;
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=()=>{if(held){held=false;return}stop();go(step+d)};
+}
+$('load').oninput=e=>{stop();go(+e.target.value)};
+$('play').onclick=()=>{
+ if(timer)return stop();
+ if(step===MAX)go(0);
+ $('play').textContent='إيقاف';
+ timer=setInterval(()=>{go(step+1);if(step===MAX)stop()},350);
+};
+C.forEach(g=>g.onclick=()=>pick(+g.dataset.k));
+cells.forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+
+/* ---- قراءة المتحسسات والحساب ---- */
+const LIMIT=35;
+$('vals').innerHTML=range(NT).map(n=>`<label>${n}<input id="t${n}" inputmode="decimal" autocomplete="off"></label>`).join('');
+const F=range(NT).map(n=>$('t'+n));
+const num=v=>{v=String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,،]/g,'.').trim();return v!==''&&isFinite(v)&&+v>0&&+v<900?+v:null};
+const save=()=>{try{localStorage.setItem('gt-vals',JSON.stringify(F.map(f=>f.value)))}catch{}};
+const say=t=>{$('stat').textContent=t;$('stat').hidden=!t};
+
+// الفرق = ثاني أعلى قراءة − الأقل فالأقل، ويتوقف عند أول فرق دون الحد
+function solve(v){
+ const a=v.map((t,i)=>({n:i+1,t})).filter(o=>o.t!==null).sort((x,y)=>x.t-y.t);
+ if(a.length<3)return null;
+ const ref=a[a.length-2],top=a[a.length-1],rows=[];
+ for(const o of a.slice(0,-2)){const d=Math.round((ref.t-o.t)*10)/10;rows.push({...o,d});if(d<LIMIT)break}
+ return{ref,top,rows,hits:rows.filter(r=>r.d>=LIMIT),count:a.length};
+}
+let out=null;
+function calc(){
+ out=solve(F.map(f=>num(f.value)));
+ hit=new Set(out?out.hits.map(h=>h.n):[]);sel=0;
+ F.forEach((f,i)=>{const c=f.parentNode.classList;c.toggle('hit',hit.has(i+1));c.toggle('ref',out?.ref.n===i+1)});
+ $('res').hidden=!out;
+ if(out){
+  $('refs').textContent=`ثاني أعلى قراءة: المتحسس ${out.ref.n} = ${out.ref.t.toFixed(1)}`+(out.count<NT?` (محسوبة من ${out.count} متحسساً فقط)`:'');
+  $('subs').innerHTML=out.rows.map(r=>`<li class="${r.d<LIMIT?'end':''}"><span>المتحسس ${r.n}</span><span>${out.ref.t.toFixed(1)} − ${r.t.toFixed(1)}</span><b>${r.d.toFixed(1)}</b></li>`).join('')
+   +(out.rows.at(-1).d<LIMIT?`<li class="end" style="display:block;border:0">توقف الطرح: آخر فرق أقل من ${LIMIT}</li>`:'');
+ }
+ info();draw(cur);
+}
+function chambers(){
+ $('lit').hidden=!out;
+ if(!out)return;
+ $('rmw').textContent=step;
+ const m=new Map();
+ out.hits.forEach(h=>facing(h.n,SWIRL[step]).forEach(k=>m.set(k,[...(m.get(k)||[]),h])));
+ const L=[...m].sort((a,b)=>b[1].length-a[1].length||Math.max(...b[1].map(h=>h.d))-Math.max(...a[1].map(h=>h.d)));
+ $('lit').textContent=L.length?`${L.length>1?'الغرف المؤثرة':'الغرفة المؤثرة'}: ${L.map(l=>l[0]).join(' ، ')}`:'لا توجد غرف مؤثرة';
+ $('hits').innerHTML=L.length?L.map(([k,h])=>`<div><b style="background:${hue(k)}">${k}</b><span>${h.length>1?'المتحسسات':'المتحسس'} ${h.map(x=>x.n).join(' و ')}</span></div>`).join(''):`<div>لا يوجد متحسس فرقه ${LIMIT} أو أكثر</div>`;
+}
+F.forEach(f=>f.addEventListener('input',()=>{f.parentNode.classList.remove('bad');save();calc()}));
+$('hand').onclick=()=>{$('read').hidden=false;$('read').scrollIntoView({behavior:still.matches?'auto':'smooth'});F[0].focus({preventScroll:true})};
+$('clear').onclick=()=>{F.forEach(f=>{f.value='';f.parentNode.className=''});save();say('');$('read').hidden=true;calc()};
+
+const loadImg=file=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
+const cut=(img,x,y,w,h,max)=>new Promise((ok,no)=>{
+ const W=img.naturalWidth*w,H=img.naturalHeight*h,z=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');
+ c.width=W*z;c.height=H*z;c.getContext('2d').drawImage(img,img.naturalWidth*x,img.naturalHeight*y,W,H,0,0,c.width,c.height);
+ c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',.93)});
+const BASE=`These images are one photo of a gas-turbine HMI page "Exhaust Temperatures": the first image is the whole photo, the others are enlarged overlapping tiles of the same photo. Above the bar graph are 24 small white boxes with temperatures in °C with exactly one decimal, in two staggered rows of 12. Transcribe digit by digit from the enlarged tiles; the box border may cut the first digit. Never guess or estimate from bar heights: use null for any value you cannot read with certainty. Also read the "Combustion Data" table values Exhaust Spread #1, #2, #3 (null if not visible). `;
+const ASK=[
+ BASE+'Reply with only JSON: {"lower":[12 numbers, the lower row left to right],"upper":[12 numbers, the upper row left to right],"spread":[#1,#2,#3]}',
+ BASE+'The lower row belongs to sensors 1,3,5,...,23 left to right and the upper row to sensors 2,4,6,...,24 left to right. Go sensor by sensor from 1 to 24. Reply with only JSON: {"t":{"1":number,"2":number, ... ,"24":number},"spread":[#1,#2,#3]}'];
+const pickNum=v=>typeof v==='number'?num(v):null;
+function parse(r){
+ let t=null;
+ if(r?.t)t=range(NT).map(n=>pickNum(r.t[n]));
+ else if(r?.lower?.length===12&&r?.upper?.length===12)t=range(NT).map(n=>pickNum(n%2?r.lower[(n-1)/2]:r.upper[n/2-1]));
+ return t&&t.some(x=>x!==null)?{t,spread:Array.isArray(r.spread)?r.spread.map(pickNum):[]}:null;
+}
+const ERR={rate_limited:'وصلت حد الاستخدام مؤقتاً. حاول بعد قليل.',not_granted:'لم يُسمح للصفحة باستخدام Claude، لذلك لا يمكن قراءة الصورة. أدخل القيم يدوياً.',image_rejected:'لم تُقبل الصورة. التقط صورة أخرى.',session_expired:'انتهت الجلسة. سجّل الدخول إلى Claude ثم أعد المحاولة.'};
+const txt=v=>v===null?'':v.toFixed(1);
+function show(g){
+ F.forEach((f,i)=>{f.value=txt(g.t[i]);f.parentNode.classList.toggle('bad',g.t[i]===null)});
+ save();calc();say('النتيجة جاهزة، وجارٍ تأكيد الأرقام بقراءة ثانية…');
+ document.querySelector('.pic').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'});
+}
+function second(a,b){
+ const bad=[];
+ F.forEach((f,i)=>{
+  if(f.value!==txt(a.t[i]))return; // عدّلها المستخدم أثناء الانتظار
+  const same=a.t[i]!==null&&a.t[i]===b.t[i];
+  if(a.t[i]===null)f.value=txt(b.t[i]);
+  f.parentNode.classList.toggle('bad',!same);if(!same)bad.push(i+1);
+ });
+ save();calc();
+ say((bad.length?`قارن الخانات البيضاء مع الشاشة: ${bad.join('، ')}. النتيجة غير مؤكدة قبل تصحيحها. `:'تطابقت القراءتان في كل المتحسسات. ')+spreadNote(a,b));
+ if(bad.length)$('lit').textContent+=' (راجع الأرقام أدناه)';
+}
+function spreadNote(a,b){
+ const sp=a.spread[0]??b?.spread[0];if(!sp||!out)return'';
+ const d=out.rows[0].d;
+ return Math.abs(d-sp)<=1.5?`أكبر فرق ${d.toFixed(1)} يوافق Exhaust Spread #1 على الشاشة (${sp.toFixed(1)}).`:`تنبيه: أكبر فرق ${d.toFixed(1)} لا يوافق Exhaust Spread #1 على الشاشة (${sp.toFixed(1)}). راجع أعلى القيم وأقلها.`;
+}
+let sampleP=null;
+try{sampleP=window.claude?.use('sample')}catch{}
+async function read(input){
+ const file=input.files[0];input.value='';if(!file)return;
+ $('read').hidden=false;document.body.classList.add('busy');
+ say('جارٍ قراءة الأرقام…');
+ $('read').scrollIntoView({behavior:still.matches?'auto':'smooth'});
+ let img=null;
+ try{
+  const sample=await sampleP,lim=sample&&await sample.limits().catch(()=>null);
+  if(!lim?.images){say('القراءة التلقائية تعمل من رابط الصفحة في Claude فقط، وليس من ملف index.html. يمكنك إدخال القيم يدوياً.');return}
+  img=await loadImg(file);
+  const parts=[cut(img,0,0,1,1,1300)];
+  if(lim.images.maxCount>=5)for(const y of[0,.4])for(const x of[0,.4])parts.push(cut(img,x,y,.6,.6,1300));
+  let images=await Promise.all(parts);
+  // الصورة تُحذف من الصفحة فور تجهيزها للقراءة، ولا تُعرض ولا تُحفظ
+  URL.revokeObjectURL(img.src);img.src='';img=null;
+  // قراءتان معاً: أول نتيجة تصل تُعرض فوراً، والثانية للتأكيد
+  let first=null,last=null;
+  const jobs=ASK.map(q=>sample.json(q,{images,modelTier:'default',effort:'low',cache:false}).then(r=>{
+   const g=parse(r);if(!g)return;
+   if(!first){first=g;show(g)}else second(first,g);
+   last=g;
+  }));
+  images=null;parts.length=0;
+  const done=await Promise.allSettled(jobs);
+  if(!first){const e=done.find(d=>d.status==='rejected')?.reason;say(ERR[e?.code]||'لم أستطع قراءة الأرقام. قرّب الكاميرا من صفّي الأرقام وأعد المحاولة.');return}
+  if(last===first)say('تمت قراءة واحدة فقط، فقارن الأرقام مع الشاشة. '+spreadNote(first));
+ }catch(e){say(ERR[e?.code]||'تعذّرت قراءة الصورة. أعد المحاولة أو أدخل القيم يدوياً.')}
+ finally{if(img){URL.revokeObjectURL(img.src);img=null}document.body.classList.remove('busy')}
+}
+$('shot').onchange=e=>read(e.target);$('file').onchange=e=>read(e.target);
+
+cur=SWIRL[step];
+try{const v=JSON.parse(localStorage.getItem('gt-vals'));if(v?.some(x=>x)){F.forEach((f,i)=>f.value=v[i]||'');$('read').hidden=false}}catch{}
+calc();
+}
+</script>
+</body>
+</html>
