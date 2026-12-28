@@ -40,7 +40,8 @@ main{max-width:1160px;margin:auto;padding:16px}
 .top header{text-align:center}
 #dial{display:block;width:100%;max-width:640px;margin:auto;height:auto;user-select:none;-webkit-user-select:none}
 #dial text{text-anchor:middle;dominant-baseline:central;font-family:inherit;font-weight:700}
-#dial .c{cursor:pointer}
+#dial .c,#core{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#core:focus:not(:focus-visible){outline:none}
 #dial .off{opacity:.2}
 #dial g{transition:opacity .2s}
 #dial .halo{opacity:0;pointer-events:none}
@@ -105,6 +106,8 @@ main{max-width:1160px;margin:auto;padding:16px}
 <style>
 #read{margin-top:28px;display:grid;gap:18px;scroll-margin-top:12px}
 #read[hidden],#read [hidden]{display:none}
+@keyframes blink{50%{opacity:.25}}
+#stat.blink{animation:blink 1.4s ease-in-out infinite}
 #stat{color:var(--ink);background:var(--lift);padding:12px 16px;border-radius:12px}
 .res{display:grid;gap:18px 32px}
 #hits{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
@@ -140,12 +143,33 @@ main{max-width:1160px;margin:auto;padding:16px}
 #cells button[aria-pressed=true]{background:var(--lift)}
 #cells b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--deep)}
 #cells span{font-size:18px;font-weight:500;direction:ltr}
+.map.info{margin-top:12px}
+.info .txt{background:var(--deep);border-radius:16px;padding:16px 18px;margin-top:10px;font-size:14px;line-height:1.9}
+.info .txt ul{margin:0;padding-inline-start:18px;display:grid;gap:10px}
+.info li::marker{color:var(--hot)}
+.info bdi{white-space:nowrap}
+.team{margin-top:16px;text-align:center;font-size:14px;line-height:1.6}
+.map .team p{margin:0;color:var(--ink)}
+.team ul{list-style:none;margin:10px 0 14px;padding:0;display:flex;gap:6px}
+.team li{flex:1 1 auto;background:#17727c;color:#fff;border-radius:14px;padding:12px 6px;font-weight:700;white-space:nowrap;font-size:min(14px,calc((100vw - 84px)/27))}
 .foot{font-size:15px;margin:32px 0 8px;text-align:center}
 </style>
 <details class="map">
  <summary><h2>المتحسسات المقابلة لكل غرفة</h2></summary>
  <p>اضغط على أي غرفة لإبراز متحسساتها. الخط الأبيض متحسس بين غرفتين، ويُحسب على الاثنتين.</p>
  <div id="cells"></div>
+</details>
+<details class="map info">
+ <summary><h2>معلومات عن النموذج</h2></summary>
+ <div class="txt"><ul>
+  <li>تم تصميم هذا النموذج للمساعدة في معالجة الفوارق الحرارية للعادم عن طريق تتبع غرف الاحتراق المسببة للفوارق الحرارية وإجراء الصيانة اللازمة من قبل الأقسام المختصة.</li>
+  <li>هذا النموذج تم تصميمه بالاعتماد على برنامج <bdi>GT-Spread V3.1</bdi> المصنع من قبل شركة <bdi>GE</bdi>، وهو خاص بالتوربينات <bdi>9E</bdi> فقط.</li>
+ </ul></div>
+ <div class="team">
+  <p>تم تنفيذ هذا النموذج من قبل:</p>
+  <ul><li>م. عبد الله كاظم خضير</li><li>م. زيد رحيم عبد</li><li>م. عامر غثوان علي</li></ul>
+  <p>محطة كهرباء الخيرات الغازية - قسم التشغيل</p>
+ </div>
 </details>
 <p class="foot">© 2026 محطة كهرباء الخيرات الغازية</p>
 </main>
@@ -365,31 +389,31 @@ $('dial').innerHTML=
  range(NC).map(k=>{const[x,y]=at(cAng(k),192);return`<g class="c" data-k="${k}"><circle cx="${x}" cy="${y}" r="41" fill="#1d0828" stroke="${hue(k)}" stroke-width="5"/><circle class="halo" cx="${x}" cy="${y}" r="44" fill="none" stroke="${hue(k)}" stroke-width="4"/></g>`}).join('')
  +range(NT).map(n=>`<g class="t"><line stroke-width="4" stroke-linecap="round"/><circle r="20"/><text font-size="22" fill="#1d0828">${n}</text></g>`).join('')
  +range(NC).map(k=>{const[x,y]=at(cAng(k),192);return`<g class="n" pointer-events="none"><text x="${x}" y="${y}" font-size="30" fill="#fff" stroke="#1d0828" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${k}</text></g>`}).join('')
- +`<circle cx="300" cy="300" r="104" fill="#ffd35c"/><text id="hub" x="300" y="278" font-size="66" fill="#1d0828"></text><text x="300" y="324" font-size="24" fill="#1d0828">MW</text><text id="deg" x="300" y="358" font-size="22" fill="#1d0828" direction="rtl"></text>`;
+ +`<circle cx="300" cy="300" r="104" fill="#ffd35c"/><text id="hub" x="300" y="278" font-size="66" fill="#1d0828"></text><text x="300" y="324" font-size="24" fill="#1d0828">MW</text><text id="deg" x="300" y="358" font-size="22" fill="#1d0828" direction="rtl"></text><circle id="core" cx="300" cy="300" r="104" fill="transparent" role="button" tabindex="0" aria-label="إخفاء الغرف المؤثرة أو إظهارها على الرسم"/>`;
 const T=[...document.querySelectorAll('.t')],C=[...document.querySelectorAll('.c')],N=[...document.querySelectorAll('.n')];
 $('bars').innerHTML=range(24).map((_,i)=>`<i style="height:${18+i*82/23}%"></i>`).join('');
 $('cells').innerHTML=range(NC).map(k=>`<button data-k="${k}" aria-pressed="false" aria-label="الغرفة ${k}"><b style="background:${hue(k)}">${k}</b><span></span></button>`).join('');
 const cells=[...$('cells').children];
 
-let hit=new Set();
+let hit=new Set(),plain=false; // plain: عرض الرسم الطبيعي مع بقاء القراءات
 const MAX=115;
 let step=0,sel=0,cur=SWIRL[0],raf=0;
 try{const v=+(localStorage.getItem('gt-mw')??localStorage.getItem('gt-step')*5);if(v>=0&&v<=MAX)step=v|0}catch{}
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 
 function draw(s){
- const on=new Set();
+ const on=new Set(),shown=plain?new Set():hit;
  T.forEach((g,i)=>{
   const a=tAng(i+1,s),f=facing(i+1,s),col=f.length>1?'#fff':hue(f[0]);
   const[l,c,t]=g.children,[x1,y1]=at(a,106),[x2,y2]=at(a,252),[x,y]=at(a,272);
   for(const[k,v]of Object.entries({x1,y1,x2,y2,stroke:col}))l.setAttribute(k,v);
   c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('fill',col);
   t.setAttribute('x',x);t.setAttribute('y',y);
-  if(hit.has(i+1))f.forEach(k=>on.add(k));
-  g.classList.toggle('hit',hit.has(i+1));
-  g.classList.toggle('off',sel?!f.includes(sel):hit.size>0&&!hit.has(i+1));
+  if(shown.has(i+1))f.forEach(k=>on.add(k));
+  g.classList.toggle('hit',shown.has(i+1));
+  g.classList.toggle('off',sel?!f.includes(sel):shown.size>0&&!shown.has(i+1));
  });
- [C,N].forEach(L=>L.forEach((g,i)=>g.classList.toggle('off',sel?sel!==i+1:hit.size>0&&!on.has(i+1))));
+ [C,N].forEach(L=>L.forEach((g,i)=>g.classList.toggle('off',sel?sel!==i+1:shown.size>0&&!on.has(i+1))));
  C.forEach((g,i)=>{g.classList.toggle('lit',on.has(i+1));g.firstChild.setAttribute('fill',on.has(i+1)?`hsl(${i*360/NC} 55% 34%)`:'#1d0828')});
 }
 function info(){
@@ -425,6 +449,10 @@ for(const[id,d]of[['minus',-1],['plus',1],['minus5',-5],['plus5',5]]){
  b.onclick=()=>{if(held){held=false;return}go(step+d)};
 }
 $('load').oninput=e=>{go(+e.target.value)};
+// ضغطة على وسط الدائرة: الصفحة الطبيعية مع بقاء القراءات محفوظة، وضغطة ثانية تعيد النتيجة
+const flip=()=>{if(sel)sel=0;else if(out){plain=!plain;$('read').hidden=plain}info();draw(cur)};
+const openRead=()=>{plain=false;$('read').hidden=false;info();draw(cur)};
+$('core').onclick=flip;$('core').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
 C.forEach(g=>g.onclick=()=>pick(+g.dataset.k));
 cells.forEach(b=>b.onclick=()=>pick(+b.dataset.k));
 
@@ -434,7 +462,7 @@ $('vals').innerHTML=range(NT).map(n=>`<label>${n}<input id="t${n}" inputmode="de
 const F=range(NT).map(n=>$('t'+n));
 const num=v=>{v=String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,،]/g,'.').trim();return v!==''&&isFinite(v)&&+v>0&&+v<900?+v:null};
 const save=()=>{try{localStorage.setItem('gt-vals',JSON.stringify(F.map(f=>f.value)))}catch{}};
-const say=t=>{$('stat').textContent=t;$('stat').hidden=!t};
+const say=t=>{$('stat').classList.remove('blink');$('stat').textContent=t;$('stat').hidden=!t};
 
 // الفرق = ثاني أعلى قراءة − الأقل فالأقل، ويتوقف عند أول فرق دون الحد
 function solve(v){
@@ -447,13 +475,13 @@ function solve(v){
 let out=null;
 function calc(){
  out=solve(F.map(f=>num(f.value)));
- hit=new Set(out?out.hits.map(h=>h.n):[]);sel=0;
+ hit=new Set(out?out.hits.map(h=>h.n):[]);sel=0;plain=false;
  F.forEach((f,i)=>{const c=f.parentNode.classList;c.toggle('hit',hit.has(i+1));c.toggle('ref',out?.ref.n===i+1)});
  $('res').hidden=!out;
  info();draw(cur);
 }
 function chambers(){
- $('lit').hidden=!out;
+ $('lit').hidden=!out||plain;
  if(!out)return;
  $('rmw').textContent=step;
  const m=new Map();
@@ -462,8 +490,11 @@ function chambers(){
  $('lit').textContent=L.length?`${L.length>1?'الغرف المؤثرة':'الغرفة المؤثرة'}: ${L.map(l=>l[0]).join(' ، ')}`:'لا توجد غرف مؤثرة';
  $('hits').innerHTML=L.length?L.map(([k,h])=>`<div><b style="background:${hue(k)}">${k}</b><span>${h.length>1?'المتحسسات':'المتحسس'} ${h.map(x=>x.n+(facing(x.n,SWIRL[step]).length>1?' (بين غرفتين)':'')).join(' و ')}</span></div>`).join(''):`<div>لا توجد غرف مؤثرة</div>`;
 }
-F.forEach(f=>f.addEventListener('input',()=>{f.parentNode.classList.remove('bad');save();calc()}));
-$('hand').onclick=()=>{$('read').hidden=false;$('read').scrollIntoView({behavior:still.matches?'auto':'smooth'});F[0].focus({preventScroll:true})};
+const settled=()=>{if($('stat').classList.contains('blink')&&F.every(x=>num(x.value)!==null&&!x.parentNode.classList.contains('bad')))say('')};
+F.forEach(f=>{f.addEventListener('input',()=>{f.parentNode.classList.remove('bad');save();calc();settled()});
+ // الضغط على خانة فيها قيمة ثم الخروج منها يعني أنها رُوجعت
+ f.addEventListener('blur',()=>{if(num(f.value)!==null){f.parentNode.classList.remove('bad');settled()}})});
+$('hand').onclick=()=>{openRead();$('read').scrollIntoView({behavior:still.matches?'auto':'smooth'});F[0].focus({preventScroll:true})};
 $('clear').onclick=()=>{F.forEach(f=>{f.value='';f.parentNode.className=''});save();say('');$('read').hidden=true;$('hund').hidden=true;calc()};
 
 const loadImg=file=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
@@ -472,16 +503,16 @@ function result(r){
  const bad=[],msg=[];let warn=false;
  F.forEach((f,i)=>{f.value=r.t[i]===null?'':r.t[i].toFixed(1);f.parentNode.classList.toggle('bad',!r.sure[i]);if(!r.sure[i])bad.push(i+1)});
  save();calc();
- if(bad.length){warn=true;msg.push(`قارن الخانات البيضاء مع الشاشة: ${bad.join('، ')}. النتيجة غير مؤكدة قبل تصحيحها.`)}
+ if(bad.length){warn=true;msg.push('في أسفل الصفحة توجد قراءات 24 متحسس، في حال وجود قيم باللون الأبيض تأكد منها، قد تكون غير صحيحة فعدّلها. كذلك تأكد من عدم وجود خانات فارغة.')}
  else msg.push('قُرئت المتحسسات الـ24 كلها.');
  // الفروق الثلاثة الأولى يجب أن توافق Exhaust Spread #1 و#2 و#3 على الشاشة
  const v=F.map(f=>num(f.value)).filter(x=>x!==null).sort((a,b)=>a-b),ref=v[v.length-2],chk=[0,1,2].filter(i=>r.spread[i]!=null&&v.length>5).map(i=>({i:i+1,a:ref-v[i],b:r.spread[i]})),off=chk.filter(c=>Math.abs(c.a-c.b)>2);
- if(!chk.length)msg.push('قارن أقل القيم مع الشاشة قبل اعتماد النتيجة.');
+ if(!chk.length){if(!bad.length)msg.push('قارن أقل القيم مع الشاشة قبل اعتماد النتيجة.')}
  else if(off.length){warn=true;msg.push('تنبيه: '+off.map(c=>`الفرق ${c.i} في الصفحة ${c.a.toFixed(1)} وعلى الشاشة ${c.b.toFixed(1)}`).join('، ')+'. راجع أقل القيم وأعلاها.')}
  else msg.push(`الفروق توافق Exhaust Spread على الشاشة (${chk.map(c=>c.b.toFixed(1)).join('، ')}).`);
  $('hund').hidden=r.mean!==null||r.barsOK;if(r.mean!==null&&r.meanGap<=8)keepAvg();
  if(r.mean!==null&&r.meanGap>8){warn=true;msg.push(`تنبيه: معدل القراءات لا يوافق Exhaust Temperature على الشاشة (${r.mean.toFixed(1)}).`)}
- say(msg.join(' '));
+ say(msg.join(' '));$('stat').classList.toggle('blink',bad.length>0);
  if(warn&&hit.size)$('lit').textContent+=' (تأكد من الحمل)';
  document.querySelector('.pic').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'});
 }
@@ -566,15 +597,15 @@ async function video(){
  stream.getTracks().forEach(t=>t.stop());v.srcObject=null;cv.width=cv.height=0;$('count').textContent='';if(shot)URL.revokeObjectURL(shot);$('save').removeAttribute('href');
  $('live').hidden=true;document.body.style.overflow='';
  if(!r)return;
- fresh();$('read').hidden=false;result(r);
+ fresh();openRead();result(r);
 }
-function noCam(why){$('read').hidden=false;say((why==='NotAllowedError'?'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات الموقع في المتصفح':'فيديو الكاميرا غير متاح هنا')+'، أو اضغط «صورة» والتقط صورة للشاشة.');$('read').scrollIntoView({behavior:still.matches?'auto':'smooth'})}
+function noCam(why){openRead();say((why==='NotAllowedError'?'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات الموقع في المتصفح':'فيديو الكاميرا غير متاح هنا')+'، أو اضغط «صورة» والتقط صورة للشاشة.');$('read').scrollIntoView({behavior:still.matches?'auto':'smooth'})}
 $('video').onclick=()=>{video().catch(e=>{console.error(e);$('live').hidden=true;document.body.style.overflow='';$('cam').srcObject?.getTracks().forEach(t=>t.stop());noCam()})};
 
 // القراءة تتم داخل الجهاز: لا تُرسل الصورة إلى أي جهة ولا تُحفظ
 async function read(input){
  const file=input.files[0];input.value='';if(!file)return;
- $('read').hidden=false;document.body.classList.add('busy');fresh();say('جارٍ قراءة الأرقام…');
+ openRead();document.body.classList.add('busy');fresh();say('جارٍ قراءة الأرقام…');
  $('read').scrollIntoView({behavior:still.matches?'auto':'smooth'});
  let img=null;
  try{
@@ -593,8 +624,85 @@ async function read(input){
 $('file').onchange=e=>read(e.target);
 
 cur=SWIRL[step];
-try{const v=JSON.parse(localStorage.getItem('gt-vals'));if(v?.some(x=>x)){F.forEach((f,i)=>f.value=v[i]||'');$('read').hidden=false}}catch{}
+try{const v=JSON.parse(localStorage.getItem('gt-vals'));if(v?.some(x=>x)){F.forEach((f,i)=>f.value=v[i]||'');openRead()}}catch{}
 calc();
+}
+</script>
+<style>
+#inst{position:fixed;inset-inline:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;max-width:460px;margin:auto;display:flex;align-items:center;gap:10px;background:#fff;color:#1d0828;border-radius:18px;padding:10px 12px;box-shadow:0 8px 30px #0009;animation:up .35s ease-out}
+#inst[hidden],#how[hidden]{display:none}
+body:has(input:focus) #inst{display:none}
+body.inst{padding-bottom:96px}
+@keyframes up{from{transform:translateY(120%)}}
+#inst img,#how header img{width:46px;height:46px;border-radius:12px;flex:none}
+#inst div{flex:1;line-height:1.45}
+#inst b{display:block;font-size:14px}#inst small{font-size:12.5px;color:#5c4a66}
+#inst .ok{flex:none;min-height:44px;padding:0 16px;border-radius:12px;background:#ff5fa8;color:#1d0828;font-weight:700;font-size:15px}
+#inst .no{flex:none;width:36px;height:44px;background:none;color:#5c4a66;font-size:22px;line-height:1}
+#how{position:fixed;inset:0;z-index:10;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+#how .sheet{background:#fff;color:#1d0828;width:100%;max-width:520px;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));animation:up .3s ease-out}
+#how header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#how h2{font-size:17px}#how header p{font-size:13px;color:#5c4a66}
+#how ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#how li{display:flex;align-items:center;gap:10px;background:#f3eff6;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.6}
+#how li>i{flex:none;width:26px;height:26px;border-radius:50%;background:#ff5fa8;font-style:normal;font-weight:700;font-size:14px;display:grid;place-items:center}
+#how li>span{flex:none;min-width:38px;height:38px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:20px;font-weight:700;box-shadow:0 1px 4px #0002}
+#how li>span.pill{background:#0a6cff;color:#fff;font-size:13px;padding:0 12px;border-radius:19px}
+#how svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#how .note{font-size:12.5px;color:#5c4a66;margin:10px 4px}
+#how .done{width:100%;min-height:50px;border-radius:14px;background:#2b0f3a;color:#fff;font-weight:700}
+#how .ptr{position:absolute;display:grid;justify-items:center;font-size:13px;font-weight:700;color:#fff;animation:nod 1s ease-in-out infinite alternate}
+#how .ptr svg{width:40px;height:40px;stroke-width:3}
+#how .ptr.down{position:relative;color:#d0207a;width:max-content;margin:10px 0 0;inset-inline-start:auto}
+@keyframes nod{to{transform:translateY(7px)}}
+</style>
+<div id="inst" hidden><img src="icon-192.png" alt=""><div><b>ثبّت تطبيق غرف الاحتراق</b><small>أيقونة على شاشتك بخطوات سريعة</small></div><button class="ok">كيف؟</button><button class="no" aria-label="إغلاق">×</button></div>
+<div id="how" role="dialog" aria-modal="true" aria-label="خطوات تثبيت التطبيق" hidden></div>
+<script>
+{ // بطاقة تثبيت التطبيق: لا تظهر داخل التطبيق المثبّت ولا على الحاسبة
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+const installed=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,framed=self!==top||!!window.claude;
+const web=location.protocol.startsWith('http');
+if(web&&!framed&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const box=document.getElementById('inst'),how=document.getElementById('how'),ok=box.querySelector('.ok'),rtl=/^(ar|he|fa|ur|ku|ckb)/i.test(navigator.language);
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const SHARE=svg('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'),PLUS=svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>'),MENU=svg('<path d="M8 7h12M4 12h16M8 17h12"/>'),BARS=svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),DOTS=svg('<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>'),OUT=svg('<circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5z"/>'),UP=svg('<path d="M12 21V4M5 11l7-7 7 7"/>'),DOWN=svg('<path d="M12 3v17M5 13l7 7 7-7"/>');
+const pill=t=>({pill:t}),add=[PLUS,'اختر <b>إضافة إلى الصفحة الرئيسية</b>'];
+function guide(){
+ if(ios){
+  if(/FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|Line\//.test(ua)||!/Safari|CriOS|FxiOS|EdgiOS/.test(ua))return{steps:[[OUT,'افتح الصفحة في <b>Safari</b> من قائمة ••• أو زر المتصفح'],[SHARE,'اضغط زر <b>المشاركة</b>'],add,[pill('إضافة'),'اضغط <b>إضافة</b>']]};
+  if(/CriOS/.test(ua))return{steps:[[SHARE,'اضغط زر <b>المشاركة</b> في شريط العنوان أعلى الشاشة'],add,[pill('إضافة'),'اضغط <b>إضافة</b>']],note:'إذا لم تجد زر المشاركة: اضغط زر ••• ثم <b>مشاركة</b>.',ptr:['top','زر المشاركة',rtl]};
+  if(/FxiOS|EdgiOS/.test(ua))return{steps:[[SHARE,'افتح قائمة المتصفح واختر <b>مشاركة</b>'],add,[pill('إضافة'),'اضغط <b>إضافة</b>']]};
+  if(+(ua.match(/Version\/(\d+)/)||[])[1]>=26&&/iPhone/.test(ua))return{steps:[[MENU,'اضغط زر <b>القائمة</b> في شريط العنوان أسفل الشاشة'],[SHARE,'اختر <b>مشاركة</b>'],add,[pill('إضافة'),'اضغط <b>إضافة</b> في الأعلى']],note:'إذا لم تجد زر القائمة: اضغط زر ••• ثم <b>مشاركة</b>.',ptr:rtl?['bottom','زر القائمة',27]:null};
+  return{steps:[[SHARE,'اضغط زر <b>المشاركة</b> في شريط المتصفح'],add,[pill('إضافة'),'اضغط <b>إضافة</b> في الأعلى']],ptr:/iPhone/.test(ua)?['bottom','زر المشاركة',50]:null};
+ }
+ if(/; wv\)|FBAN|FBAV|Instagram/.test(ua))return{steps:[[DOTS,'اضغط زر القائمة ⋮'],[OUT,'اختر <b>فتح في Chrome</b> أو فتح في المتصفح'],[pill('تثبيت'),'اضغط <b>تثبيت</b> في هذه البطاقة']]};
+ if(/SamsungBrowser/.test(ua))return{steps:[[BARS,'اضغط زر <b>القائمة</b> أسفل الشاشة'],[PLUS,'اختر <b>إضافة الصفحة إلى</b>'],[pill('إضافة'),'اختر <b>الشاشة الرئيسية</b> ثم <b>إضافة</b>']]};
+ return{steps:[[DOTS,'اضغط زر القائمة <b>⋮</b> في شريط المتصفح'],[PLUS,'اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>'],[pill('تثبيت'),'اضغط <b>تثبيت</b>']],ptr:/Chrome/.test(ua)&&!/EdgA|OPR|Firefox/.test(ua)?['top','زر القائمة ⋮',rtl]:null};
+}
+const close=()=>{how.hidden=true;how.innerHTML='';ok.focus({preventScroll:true})};
+function open(){
+ const g=guide(),n=g.steps.length,p=g.ptr;
+ how.innerHTML=(p?.[0]==='top'?`<div class="ptr" style="top:8px;${p[2]?'left':'right'}:12px">${UP}${p[1]}</div>`:'')
+  +`<div class="sheet"><header><img src="icon-192.png" alt=""><div><h2>ثبّت تطبيق غرف الاحتراق</h2><p>${n} خطوات سريعة</p></div></header><ol>`
+  +g.steps.map(([ic,t],i)=>`<li><i>${i+1}</i><span class="${ic.pill?'pill':''}">${ic.pill||ic}</span><div>${t}</div></li>`).join('')
+  +`</ol><p class="note">${g.note||''}</p><button class="done">فهمت</button>`
+  +(p?.[0]==='bottom'?`<div dir="ltr"><div class="ptr down" style="margin-left:calc(${p[2]}vw - 16px);translate:-50%">${p[1]}${DOWN}</div></div>`:'')+'</div>';
+ how.hidden=false;how.querySelector('.done').focus({preventScroll:true});
+}
+let ask=null;
+const show=v=>{box.hidden=!v;document.body.classList.toggle('inst',v)};
+const later=()=>{try{return Date.now()-(+localStorage.getItem('gt-inst')||0)<864e5}catch{return false}};
+if(web&&!installed&&!framed&&(ios||android)){
+ if(!later())setTimeout(()=>show(true),1500);
+ // أندرويد: المتصفح يسمح بالتثبيت بضغطة واحدة
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ok.textContent='تثبيت';box.querySelector('small').textContent='يفتح كتطبيق من شاشتك الرئيسية'});
+ addEventListener('appinstalled',()=>{ask=null;close();show(false)});
+ ok.onclick=async()=>{if(!ask)return open();const a=ask;ask=null;ok.textContent='كيف؟';a.prompt();const r=await a.userChoice;if(r.outcome==='accepted')show(false)};
+ box.querySelector('.no').onclick=()=>{show(false);try{localStorage.setItem('gt-inst',Date.now())}catch{}};
+ how.onclick=e=>{if(e.target===how||e.target.closest('.done'))close()};
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!how.hidden)close()});
+}
 }
 </script>
 </body>
