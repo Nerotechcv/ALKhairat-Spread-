@@ -93,15 +93,9 @@ main{max-width:1160px;margin:auto;padding:16px}
 #read[hidden],#read [hidden]{display:none}
 #stat{color:var(--ink);background:var(--lift);padding:12px 16px;border-radius:12px}
 .res{display:grid;gap:18px 32px}
-@media(min-width:900px){.res{grid-template-columns:1fr 1fr}}
 #hits{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 #hits div{display:flex;align-items:center;gap:12px;background:var(--deep);border-radius:16px;padding:10px 16px}
 #hits b{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--deep);font-size:24px}
-#subs{list-style:none;margin:12px 0 0;padding:0}
-#subs li{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;padding:9px 0;border-bottom:1px solid var(--lift)}
-#subs li span:nth-child(2){direction:ltr;text-align:center;color:var(--soft)}
-#subs b{direction:ltr;text-align:end;color:var(--hot);font-size:18px}
-#subs .end,#subs .end b{color:var(--soft)}
 #vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;direction:ltr;margin-top:12px}
 #vals label{display:grid;font-size:14px;color:var(--soft);text-align:center;gap:2px}
 #vals input{width:100%;height:44px;border:2px solid transparent;border-radius:10px;background:var(--deep);color:var(--ink);font:500 16px Alexandria,sans-serif;text-align:center}
@@ -114,7 +108,6 @@ main{max-width:1160px;margin:auto;padding:16px}
  <p id="stat" role="status" hidden></p>
  <div class="res" id="res" hidden>
   <div><h2>الغرف المؤثرة عند <span id="rmw"></span> MW</h2><p>اضبط الحمل الفعلي بالزر + أو − فتتغير الغرف معه.</p><div id="hits"></div></div>
-  <div><h2>الطرح من ثاني أعلى قراءة</h2><p id="refs"></p><ol id="subs"></ol></div>
  </div>
  <div><h2>قراءات المتحسسات (°C)</h2><p>صحّح أي خانة بالضغط عليها. الخانة الفارغة لا تدخل في الحساب.</p><div id="vals"></div></div>
  <div id="hund" hidden><p>إذا كان أول رقم (المئات) مختلفاً عن الشاشة، صحّحه لكل القيم:</p><button data-d="-100">−100</button><button data-d="100">+100</button></div>
@@ -122,20 +115,25 @@ main{max-width:1160px;margin:auto;padding:16px}
 </section>
 
 <style>
-.map{margin-top:28px;display:grid;gap:12px}
+.map{margin-top:28px}
+.map summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 18px;border-radius:16px;background:var(--lift);cursor:pointer;list-style:none}
+.map summary::-webkit-details-marker{display:none}
+.map summary::after{content:"+";font-size:32px;line-height:1;font-weight:700;color:var(--hot)}
+.map[open] summary::after{content:"−"}
+.map p{margin:14px 0 12px}
 #cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:8px}
 #cells button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:12px;background:var(--deep);text-align:start}
 #cells button[aria-pressed=true]{background:var(--lift)}
 #cells b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--deep)}
 #cells span{font-size:18px;font-weight:500;direction:ltr}
-.foot{font-size:14px;margin-top:20px}
+.foot{font-size:15px;margin:32px 0 8px;text-align:center}
 </style>
-<section class="map">
- <h2>المتحسسات المقابلة لكل غرفة</h2>
+<details class="map">
+ <summary><h2>المتحسسات المقابلة لكل غرفة</h2></summary>
  <p>اضغط على أي غرفة لإبراز متحسساتها. الخط الأبيض متحسس بين غرفتين، ويُحسب على الاثنتين.</p>
  <div id="cells"></div>
-</section>
-<p class="foot">زوايا الدوران مقروءة من شاشة برنامج GT-Spread لتوربين 9E. توزيع المتحسسات على الغرف للتوضيح، وليس بديلاً عن بيانات الشركة المصنّعة.</p>
+</details>
+<p class="foot">© 2026 محطة كهرباء الخيرات الغازية</p>
 </main>
 <style>
 #live{position:fixed;inset:0;z-index:9;background:#12041a;display:grid;grid-template-rows:minmax(0,1fr) auto}
@@ -438,11 +436,6 @@ function calc(){
  hit=new Set(out?out.hits.map(h=>h.n):[]);sel=0;
  F.forEach((f,i)=>{const c=f.parentNode.classList;c.toggle('hit',hit.has(i+1));c.toggle('ref',out?.ref.n===i+1)});
  $('res').hidden=!out;
- if(out){
-  $('refs').textContent=`ثاني أعلى قراءة: المتحسس ${out.ref.n} = ${out.ref.t.toFixed(1)}`+(out.count<NT?` (محسوبة من ${out.count} متحسساً فقط)`:'');
-  $('subs').innerHTML=out.rows.map(r=>`<li class="${r.d<LIMIT?'end':''}"><span>المتحسس ${r.n}</span><span>${out.ref.t.toFixed(1)} − ${r.t.toFixed(1)}</span><b>${r.d.toFixed(1)}</b></li>`).join('')
-   +(out.rows.at(-1).d<LIMIT?`<li class="end" style="display:block;border:0">توقف الطرح: آخر فرق أقل من ${LIMIT}</li>`:'');
- }
  info();draw(cur);
 }
 function chambers(){
@@ -453,7 +446,7 @@ function chambers(){
  out.hits.forEach(h=>facing(h.n,SWIRL[step]).forEach(k=>m.set(k,[...(m.get(k)||[]),h])));
  const L=[...m].sort((a,b)=>b[1].length-a[1].length||Math.max(...b[1].map(h=>h.d))-Math.max(...a[1].map(h=>h.d)));
  $('lit').textContent=L.length?`${L.length>1?'الغرف المؤثرة':'الغرفة المؤثرة'}: ${L.map(l=>l[0]).join(' ، ')}`:'لا توجد غرف مؤثرة';
- $('hits').innerHTML=L.length?L.map(([k,h])=>`<div><b style="background:${hue(k)}">${k}</b><span>${h.length>1?'المتحسسات':'المتحسس'} ${h.map(x=>x.n+(facing(x.n,SWIRL[step]).length>1?' (بين غرفتين)':'')).join(' و ')}</span></div>`).join(''):`<div>لا يوجد متحسس فرقه ${LIMIT} أو أكثر</div>`;
+ $('hits').innerHTML=L.length?L.map(([k,h])=>`<div><b style="background:${hue(k)}">${k}</b><span>${h.length>1?'المتحسسات':'المتحسس'} ${h.map(x=>x.n+(facing(x.n,SWIRL[step]).length>1?' (بين غرفتين)':'')).join(' و ')}</span></div>`).join(''):`<div>لا توجد غرف مؤثرة</div>`;
 }
 F.forEach(f=>f.addEventListener('input',()=>{f.parentNode.classList.remove('bad');save();calc()}));
 $('hand').onclick=()=>{$('read').hidden=false;$('read').scrollIntoView({behavior:still.matches?'auto':'smooth'});F[0].focus({preventScroll:true})};
@@ -475,7 +468,7 @@ function result(r){
  $('hund').hidden=r.mean!==null||r.barsOK;if(r.mean!==null&&r.meanGap<=8)keepAvg();
  if(r.mean!==null&&r.meanGap>8){warn=true;msg.push(`تنبيه: معدل القراءات لا يوافق Exhaust Temperature على الشاشة (${r.mean.toFixed(1)}).`)}
  say(msg.join(' '));
- if(warn)$('lit').textContent+=' (راجع الأرقام أدناه)';
+ if(warn&&hit.size)$('lit').textContent+=' (راجع الأرقام أدناه)';
  document.querySelector('.pic').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'});
 }
 $('hund').onclick=e=>{const d=+e.target.dataset?.d;if(!d)return;F.forEach(f=>{const v=num(f.value);if(v!==null&&v+d>0)f.value=(v+d).toFixed(1)});keepAvg();save();calc()};
