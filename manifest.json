@@ -1,0 +1,19 @@
+{
+ "name": "غرف الاحتراق والمتحسسات",
+ "short_name": "غرف الاحتراق",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#2b0f3a",
+ "theme_color": "#2b0f3a",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
