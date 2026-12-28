@@ -468,7 +468,7 @@ function result(r){
  $('hund').hidden=r.mean!==null||r.barsOK;if(r.mean!==null&&r.meanGap<=8)keepAvg();
  if(r.mean!==null&&r.meanGap>8){warn=true;msg.push(`تنبيه: معدل القراءات لا يوافق Exhaust Temperature على الشاشة (${r.mean.toFixed(1)}).`)}
  say(msg.join(' '));
- if(warn&&hit.size)$('lit').textContent+=' (راجع الأرقام أدناه)';
+ if(warn&&hit.size)$('lit').textContent+=' (تأكد من الحمل)';
  document.querySelector('.pic').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'});
 }
 $('hund').onclick=e=>{const d=+e.target.dataset?.d;if(!d)return;F.forEach(f=>{const v=num(f.value);if(v!==null&&v+d>0)f.value=(v+d).toFixed(1)});keepAvg();save();calc()};
