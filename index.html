@@ -82,6 +82,12 @@ main{max-width:1160px;margin:auto;padding:16px}
   .bars input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
   .bars:focus-within{outline:3px solid var(--hot);outline-offset:4px;border-radius:4px}
   .ends{display:flex;justify-content:space-between;direction:ltr;color:var(--soft);font-size:14px;margin-top:-8px}
+  .lim{color:var(--soft);font-size:15px;text-align:center}
+  .lim div{display:grid;grid-template-columns:52px 52px 1fr 52px 52px;gap:8px;align-items:center;direction:ltr;margin-top:6px}
+  .lim b{text-align:center;font-size:26px;line-height:1;color:var(--ink)}
+  .lim button{height:52px;padding:0;border-radius:50%;background:var(--lift);color:var(--ink);font-size:24px;font-weight:700;line-height:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  .lim .five{font-size:18px}
+  .lim button:active{transform:scale(.94)}.lim button:disabled{opacity:.4;cursor:default}
   </style>
   <div class="step">
    <button id="minus5" class="five" aria-label="إنقاص الحمل 5 ميغاواط">−5</button>
@@ -92,6 +98,13 @@ main{max-width:1160px;margin:auto;padding:16px}
   </div>
   <div class="bars" id="slide"><div id="bars"></div><input id="load" type="range" min="0" max="115" step="1" value="0" aria-label="الحمل بالميغاواط"></div>
   <div class="ends"><span>0</span><span>115 MW</span></div>
+  <div class="lim"><span>حد الفرق الحراري</span><div>
+   <button id="lm5" class="five" aria-label="إنقاص حد الفرق 5">−5</button>
+   <button id="lm" aria-label="إنقاص حد الفرق 0.1">−</button>
+   <b id="lim" aria-live="polite">35.0</b>
+   <button id="lp" aria-label="زيادة حد الفرق 0.1">+</button>
+   <button id="lp5" class="five" aria-label="زيادة حد الفرق 5">+5</button>
+  </div></div>
   <style>
   .cam{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .cam label,.cam button{min-height:52px;border-radius:26px;background:var(--lift);display:grid;place-items:center;text-align:center;padding:6px 14px;font-weight:500;cursor:pointer}
@@ -471,7 +484,7 @@ C.forEach(g=>g.onclick=()=>pick(+g.dataset.k));
 cells.forEach(b=>b.onclick=()=>pick(+b.dataset.k));
 
 /* ---- قراءة المتحسسات والحساب ---- */
-const LIMIT=35;
+const BASE=35,LOW=20,HIGH=50;let LIMIT=BASE; // يرجع إلى 35 عند كل فتح للصفحة
 $('vals').innerHTML=range(NT).map(n=>`<label>${n}<input id="t${n}" inputmode="decimal" autocomplete="off"></label>`).join('');
 const F=range(NT).map(n=>$('t'+n));
 const num=v=>{v=String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,،]/g,'.').trim();return v!==''&&isFinite(v)&&+v>0&&+v<900?+v:null};
@@ -502,7 +515,25 @@ function chambers(){
  out.hits.forEach(h=>facing(h.n,SWIRL[step]).forEach(k=>m.set(k,[...(m.get(k)||[]),h])));
  const L=[...m].sort((a,b)=>b[1].length-a[1].length||Math.max(...b[1].map(h=>h.d))-Math.max(...a[1].map(h=>h.d)));
  $('lit').textContent=L.length?`${L.length>1?'الغرف المؤثرة':'الغرفة المؤثرة'}: ${L.map(l=>l[0]).join(' ، ')}`:'لا توجد غرف مؤثرة';
+ if(LIMIT!==BASE)$('lit').textContent+=` (الحد ${LIMIT.toFixed(1)})`;
  $('hits').innerHTML=L.length?L.map(([k,h])=>`<div><b style="background:${hue(k)}">${k}</b><span>${h.length>1?'المتحسسات':'المتحسس'} ${h.map(x=>x.n+(facing(x.n,SWIRL[step]).length>1?' (بين غرفتين)':'')).join(' و ')}</span></div>`).join(''):`<div>لا توجد غرف مؤثرة</div>`;
+}
+// حد الفرق: ضغطة = 0.1 أو 5، والضغط المطوّل يكمل العدّ. لا يغيّر القراءات ولا طريقة العرض
+function setLimit(n){
+ LIMIT=Math.round(Math.max(LOW,Math.min(HIGH,n))*10)/10;
+ $('lim').textContent=LIMIT.toFixed(1);
+ $('lm').disabled=$('lm5').disabled=LIMIT===LOW;$('lp').disabled=$('lp5').disabled=LIMIT===HIGH;
+ const p=plain,k=sel,w=' (تأكد من الحمل)',had=$('lit').textContent.endsWith(w);
+ calc();plain=p;sel=k;info();draw(cur);
+ if(had&&hit.size)$('lit').textContent+=w;
+}
+for(const[id,d]of[['lm',-.1],['lp',.1],['lm5',-5],['lp5',5]]){
+ const b=$(id);let w=0,r=0,held=false;
+ const end=()=>{clearTimeout(w);clearInterval(r)};
+ b.onpointerdown=()=>{held=false;end();w=setTimeout(()=>{held=true;r=setInterval(()=>{setLimit(LIMIT+d);if(b.disabled)end()},Math.abs(d)<1?70:250)},450)};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=end;
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=()=>{if(held){held=false;return}setLimit(LIMIT+d)};
 }
 const settled=()=>{if($('stat').classList.contains('blink')&&F.every(x=>num(x.value)!==null&&!x.parentNode.classList.contains('bad')))say('')};
 F.forEach(f=>{f.addEventListener('input',()=>{f.parentNode.classList.remove('bad');save();calc();settled()});
