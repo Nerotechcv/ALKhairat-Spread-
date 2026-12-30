@@ -567,7 +567,7 @@ async function video(){
  const grab=()=>{const z=size(),w=cv.width=Math.round(v.videoWidth*z),h=cv.height=Math.round(v.videoHeight*z);cx.drawImage(v,0,0,w,h);
   const d=cx.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;return{g:g.buffer,w,h}};
  const check=()=>{const d=v.videoWidth+'x'+v.videoHeight;if(d!==dim){dim=d;R=null}};
- const AIM='وجّه الكاميرا نحو صفّي أرقام المتحسسات ثم اضغط «ابدأ»';hint(AIM);
+ const AIM='أظهر أرقام المتحسسات الـ24 والأعمدة، ثم اضغط «ابدأ»';hint(AIM);
  const wide=[2000,1300,1600];let k=0,lost=0,r=null;
  while(on&&!r){
   // معاينة: نبحث عن الأرقام قبل البدء
