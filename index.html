@@ -589,16 +589,22 @@ body.inst{padding-bottom:96px}
 .how li>span.pill{background:#0a6cff;color:#fff;font-size:13px;padding:0 12px;border-radius:19px}
 .how svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .how .note{font-size:12.5px;color:#5c4a66;margin:10px 4px}
+.how#help li{align-items:flex-start;padding:9px 12px}.how#help .note{display:none}.how#help .done{position:sticky;bottom:0;margin-top:12px;box-shadow:0 0 0 8px #fff,0 16px 0 8px #fff}
 .how .done{width:100%;min-height:50px;border-radius:14px;background:#2b0f3a;color:#fff;font-weight:700}
 .how .ptr{position:absolute;display:grid;justify-items:center;font-size:13px;font-weight:700;color:#fff;animation:nod 1s ease-in-out infinite alternate}
 .how .ptr svg{width:40px;height:40px;stroke-width:3}
 .how .ptr.down{position:relative;color:#d0207a;width:max-content;margin:10px 0 0;inset-inline-start:auto}
 @keyframes nod{to{transform:translateY(7px)}}
 </style>
-<div id="help" class="how" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden><div class="sheet" tabindex="-1" style="outline:none"><header><img src="icon-192.png" alt=""><div><h2 id="helpT">كيفية الاستخدام</h2><p>3 خطوات سريعة</p></div></header><ol>
-<li><i>1</i><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><div>اضغط <b>«تصوير المتحسسات»</b>، وصوّر <b>الشاشة كاملة</b> من الأمام.</div></li>
-<li><i>2</i><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div>تأكد أن الأرقام <b>واضحة</b>، ثم اعتمد الصورة.</div></li>
-<li><i>3</i><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5M9.3 20v-8M14.6 20V9M20 20V5"/></svg></span><div>يُقرأ الحمل من الصورة. تأكد أنه يطابق <b>الحمل الفعلي</b>، أو عدّله.</div></li>
+<div id="help" class="how" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden><div class="sheet" tabindex="-1" style="outline:none"><header><img src="icon-192.png" alt=""><div><h2 id="helpT">كيفية الاستخدام</h2></div></header><ol>
+<li><i>1</i><div>بعد فتح التطبيق اضغط على زر <b>«تصوير المتحسسات»</b>.</div></li>
+<li><i>2</i><div>ضع الهاتف بشكل <b>عرضي</b> على كامل الشاشة الخاصة بالمتحسسات، بشكل ثابت وواضح.</div></li>
+<li><i>3</i><div>التقط صورة واضغط على <b>«استخدام الصورة»</b>.</div></li>
+<li><i>4</i><div>ستتم قراءة جميع المتحسسات الـ24، وكذلك <b>حمل الوحدة</b>، من خلال الصورة.</div></li>
+<li><i>5</i><div>سيتم تعيين <b>«حد الفرق الحراري»</b> على <bdi>35°C</bdi> كحد افتراضي، يمكنك تعديله.</div></li>
+<li><i>6</i><div>ستظهر لك جميع <b>غرف الاحتراق المؤثرة</b>.</div></li>
+<li><i>7</i><div>في حال تم التقاط الصورة للمتحسسات فقط بدون إظهار الحمل، يتوجب عليك <b>تعديل الحمل يدوياً</b> من خلال شريط الحمل.</div></li>
+<li><i>8</i><div>في حال كان أحد المتحسسات يقرأ <b>قيمة واطئة</b> أقل من <bdi>200°C</bdi> <b>على الشاشة</b>، قم بحذفها يدوياً من جدول «قراءات المتحسسات» لكي لا تؤثر على النتيجة.</div></li>
 </ol><p class="note"></p><button class="done">فهمت</button></div></div>
 <script>
 { // كيفية الاستخدام: تفتح وحدها أول مرة فقط، وتبقى حتى يضغط الشخص «فهمت»
